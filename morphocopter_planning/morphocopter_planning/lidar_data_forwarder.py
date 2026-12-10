@@ -8,6 +8,13 @@ from tf2_ros import TransformBroadcaster
 from px4_msgs.msg import VehicleLocalPosition
 from std_msgs.msg import Float32
 import math
+import os
+import sys
+sys.path.append(os.path.join(os.path.expanduser('~'), 'carl_ws/src/carl_ws_src/morphocopter_planning/config'))
+from mpc_selection import MPC_SETTINGS_DIR   # 'split' (acados_mpc3) or 'mono' (acados_mpc), set in config/mpc_selection.py
+sys.path.append(MPC_SETTINGS_DIR)
+from common import lidar_latency_compensation, lidar_latency   # settings live in the selected MPC's common.py
+from morphocopter_planning.pose_history import PoseHistory
 
 
 class LidarDataForwarder(Node):
@@ -71,6 +78,11 @@ class LidarDataForwarder(Node):
 
         self.actual_joint_angle = 0.0
 
+        # ---- LiDAR latency compensation (add-on, settings in the selected MPC's common.py), same as lidar_data_processor ----
+        # True: the map_ENU -> lidar TF is built from the pose at (now - lidar_latency), so the raw scan
+        #       in RViz is drawn with the attitude it was actually captured at
+        self.pose_history = PoseHistory(maxlen=1000)
+
         self.get_logger().info('Forwarding /model/folding_drone/lidar → /scan')
 
     def lidar_callback_simulation(self, msg: LaserScan):
@@ -84,14 +96,15 @@ class LidarDataForwarder(Node):
         t.child_frame_id = 'base_lidar'
 
         # The drone's attitude from the message (assuming q is [w, x, y, z])
-        t.transform.rotation.w = float(self.vehicle_orientation.q[0])
-        t.transform.rotation.x = float(self.vehicle_orientation.q[2])
-        t.transform.rotation.y = float(self.vehicle_orientation.q[1])
-        t.transform.rotation.z = -float(self.vehicle_orientation.q[3])
+        q, p = self.scan_pose(t.header.stamp)
+        t.transform.rotation.w = float(q[0])
+        t.transform.rotation.x = float(q[2])
+        t.transform.rotation.y = float(q[1])
+        t.transform.rotation.z = -float(q[3])
 
-        t.transform.translation.x = self.vehicle_local_position.y
-        t.transform.translation.y = self.vehicle_local_position.x
-        t.transform.translation.z = -self.vehicle_local_position.z
+        t.transform.translation.x = float(p[1])
+        t.transform.translation.y = float(p[0])
+        t.transform.translation.z = -float(p[2])
         # Send the transformation
         self.tf_broadcaster.sendTransform(t)
 
@@ -138,13 +151,14 @@ class LidarDataForwarder(Node):
         t.header.frame_id = 'map_ENU'
         t.child_frame_id = 'base_laser_aligned'
         # The drone's attitude from the message (assuming q is [w, x, y, z])
-        t.transform.rotation.w = float(self.vehicle_orientation.q[0])
-        t.transform.rotation.x = float(self.vehicle_orientation.q[2])
-        t.transform.rotation.y = float(self.vehicle_orientation.q[1])
-        t.transform.rotation.z = -float(self.vehicle_orientation.q[3])
-        t.transform.translation.x = self.vehicle_local_position.y
-        t.transform.translation.y = self.vehicle_local_position.x
-        t.transform.translation.z = -self.vehicle_local_position.z
+        q, p = self.scan_pose(t.header.stamp)
+        t.transform.rotation.w = float(q[0])
+        t.transform.rotation.x = float(q[2])
+        t.transform.rotation.y = float(q[1])
+        t.transform.rotation.z = -float(q[3])
+        t.transform.translation.x = float(p[1])
+        t.transform.translation.y = float(p[0])
+        t.transform.translation.z = -float(p[2])
         self.tf_broadcaster.sendTransform(t)
 
 
@@ -184,11 +198,27 @@ class LidarDataForwarder(Node):
         msg.header.stamp = self.get_clock().now().to_msg()
         self.publisher_hardware.publish(msg)
 
+    def scan_pose(self, stamp):
+        """Vehicle pose (NED quaternion, NED position) to use for a scan stamped `stamp`."""
+        q = None
+        p = None
+        if lidar_latency_compensation:
+            t_pose = stamp.sec + stamp.nanosec * 1e-9 - lidar_latency
+            q = self.pose_history.orientation_at(t_pose)
+            p = self.pose_history.position_at(t_pose)
+        if q is None:
+            q = self.vehicle_orientation.q
+        if p is None:
+            p = [self.vehicle_local_position.x, self.vehicle_local_position.y, self.vehicle_local_position.z]
+        return q, p
+
     def vehicle_orientation_callback(self, msg: FDOrientationNED):
         self.vehicle_orientation.q = msg.q
+        self.pose_history.add_orientation(self.get_clock().now().nanoseconds * 1e-9, msg.q)
 
     def vehicle_local_position_callback(self, msg):
         self.vehicle_local_position = msg
+        self.pose_history.add_position(self.get_clock().now().nanoseconds * 1e-9, [msg.x, msg.y, msg.z])
 
     def actual_joint_angle_callback(self,msg):
             # self.get_logger().info(f"Received actual joint angle: {msg.data}")

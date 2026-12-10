@@ -92,6 +92,11 @@ T_del = 0.1             # time between steps in seconds
 N = int(20/0.2*0.5)              # number of shooting nodes
 Tf = N * T_del
 
+# LiDAR latency compensation (used by lidar_data_processor and lidar_data_forwarder when MPC_TYPE = 'mono').
+# True : pair each scan with the pose from lidar_latency seconds earlier.   False: latest pose (original behaviour)
+lidar_latency_compensation = False
+lidar_latency = 0.11                 # [s] delay of the LiDAR scan relative to the Vicon pose
+
 # Processing Reference Track
 track="morphocopter_waypoints.csv"
 reference_waypoints = getTrack(track)

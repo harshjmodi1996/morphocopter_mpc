@@ -11,13 +11,16 @@ from std_msgs.msg import Float32
 from px4_msgs.msg import VehicleLocalPosition
 home_path = os.path.expanduser('~')
 sys.path.insert(1,home_path + '/carl_ws/src/carl_ws_src/folding_drone/folding_drone')  # file path for conversion_functions
-sys.path.append(os.path.abspath(os.path.join(home_path+'/carl_ws/src/carl_ws_src/morphocopter_planning/acados_mpc')))
+sys.path.append(os.path.join(os.path.expanduser('~'), 'carl_ws/src/carl_ws_src/morphocopter_planning/config'))
+from mpc_selection import MPC_SETTINGS_DIR   # 'split' (acados_mpc3) or 'mono' (acados_mpc), set in config/mpc_selection.py
+sys.path.append(MPC_SETTINGS_DIR)
 from common import *
 from conversion_functions import q2rotmat, euclidean_distance
 
 from sklearn.cluster import DBSCAN
 from sklearn.linear_model import LinearRegression
 from std_msgs.msg import Float64MultiArray, MultiArrayDimension
+from morphocopter_planning.pose_history import PoseHistory
 
 def quaternion_multiply(q1, q2):
     """
@@ -73,9 +76,9 @@ class ScanSubscriber(Node):
         self.lidar_angle_offset = 0.0 * np.pi/180.0 # rad Adjust this value as needed for the sensor's rotation (maybe NED convention)
 
         # these parameters are used for clustering detected obstacles point cloud into straight lines using DBSCAN
-        self.min_samples = 5    # Minimum number of points in a cluster
+        self.min_samples = 10    # Minimum number of points in a cluster
         self.eps = 0.2        # Maximum distance between points in a cluster (adjust as needed)
-        self.max_angle_merge = 75.0 * np.pi/18.0  # Maximum angle difference to consider merging two line segments (radians), if the angle difference between 2 consecutive line segments is more than this, they will not be merged and consided seperate segments
+        self.max_angle_merge = 45.0 * np.pi/180.0  # Maximum angle difference to consider merging two consecutive line segments (radians)
 
         self.x_location = 0.0   # store lidar location data
         self.y_location = 0.0
@@ -118,6 +121,29 @@ class ScanSubscriber(Node):
         self.vehicle_local_position.z = 0.0
         self.vehicle_orientation.q = [1.0, 0.0, 0.0, 0.0]
 
+        # ---- LiDAR latency compensation (add-on, settings in acados_mpc3/common.py) ----
+        # lidar_latency_compensation = True : each scan is paired with the pose at (scan stamp - lidar_latency)
+        # lidar_latency_compensation = False: each scan is paired with the latest pose (original behaviour)
+        self.pose_history = PoseHistory(maxlen=1000)
+        self.scan_q_ned = [1.0, 0.0, 0.0, 0.0]          # pose actually used for the current scan (NED)
+        self.scan_pos_ned = [0.0, 0.0, 0.0]
+
+    def update_scan_pose(self, msg):
+        """Select the vehicle pose (NED) used to transform this scan."""
+        q = None
+        p = None
+        if lidar_latency_compensation:
+            t_scan = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
+            t_pose = t_scan - lidar_latency
+            q = self.pose_history.orientation_at(t_pose)
+            p = self.pose_history.position_at(t_pose)
+        if q is None:
+            q = self.vehicle_orientation.q
+        if p is None:
+            p = [self.vehicle_local_position.x, self.vehicle_local_position.y, self.vehicle_local_position.z]
+        self.scan_q_ned = [float(v) for v in q]
+        self.scan_pos_ned = [float(v) for v in p]
+
     def open_csv(self):
         try:
             self.csv_file = open(self.filepath, 'w', newline='')
@@ -154,13 +180,13 @@ class ScanSubscriber(Node):
                msg.range_min,
                msg.range_max,
                self.actual_joint_angle,
-               self.vehicle_local_position.x,
-               self.vehicle_local_position.y,
-               self.vehicle_local_position.z,
-               self.vehicle_orientation.q[0],
-               self.vehicle_orientation.q[1],
-               self.vehicle_orientation.q[2],
-               self.vehicle_orientation.q[3]] + list(msg.ranges)
+               self.scan_pos_ned[0],      # pose actually used for this scan
+               self.scan_pos_ned[1],
+               self.scan_pos_ned[2],
+               self.scan_q_ned[0],
+               self.scan_q_ned[1],
+               self.scan_q_ned[2],
+               self.scan_q_ned[3]] + list(msg.ranges)
         try:
             self.csv_writer.writerow(row)
         except Exception as e:
@@ -193,9 +219,10 @@ class ScanSubscriber(Node):
         self.angle_max = msg.angle_max
         self.angle_increment = msg.angle_increment
 
-        self.x_location = self.vehicle_local_position.y
-        self.y_location = self.vehicle_local_position.x
-        self.z_location = -self.vehicle_local_position.z
+        self.update_scan_pose(msg)
+        self.x_location = self.scan_pos_ned[1]
+        self.y_location = self.scan_pos_ned[0]
+        self.z_location = -self.scan_pos_ned[2]
 
         # The segmentation etc is done in ENU coordinates and transformed to NED before publishing line_segments
 
@@ -204,7 +231,8 @@ class ScanSubscriber(Node):
                              0.0, 
                              0.70710678]
         
-        quat_vehicle_orientation = [self.vehicle_orientation.q[0], self.vehicle_orientation.q[2], self.vehicle_orientation.q[1], -self.vehicle_orientation.q[3]]
+        q = self.scan_q_ned
+        quat_vehicle_orientation = [q[0], q[2], q[1], -q[3]]
 
         quat_final = quaternion_multiply(quat_vehicle_orientation, quat_lidar_offset)
 
@@ -223,9 +251,10 @@ class ScanSubscriber(Node):
         self.angle_min = msg.angle_min
         self.angle_max = msg.angle_max
         self.angle_increment = msg.angle_increment
-        self.x_location = self.vehicle_local_position.y
-        self.y_location = self.vehicle_local_position.x
-        self.z_location = -self.vehicle_local_position.z
+        self.update_scan_pose(msg)
+        self.x_location = self.scan_pos_ned[1]
+        self.y_location = self.scan_pos_ned[0]
+        self.z_location = -self.scan_pos_ned[2]
 
         # The segmentation etc is done in ENU coordinates and transformed to NED before publishing line_segments
 
@@ -239,7 +268,8 @@ class ScanSubscriber(Node):
         #                            0.0, 
         #                            math.sin(self.actual_joint_angle / 2.0)]  # Quaternion representing the joint angle offset (w, x, y, z)
 
-        quat_vehicle_orientation = [self.vehicle_orientation.q[0], self.vehicle_orientation.q[2], self.vehicle_orientation.q[1], -self.vehicle_orientation.q[3]]
+        q = self.scan_q_ned
+        quat_vehicle_orientation = [q[0], q[2], q[1], -q[3]]
 
         # quat_final = quaternion_multiply(quat_vehicle_orientation, 
         #                                  quaternion_multiply(quat_joint_angle_offset, quat_lidar_offset))
@@ -395,72 +425,101 @@ class ScanSubscriber(Node):
 
                 self.line_segment = np.dstack((self.line_segment, np.array([[x_start, y_start, z_start, cluster_id], [x_end, y_end, z_end, cluster_id]])))
 
-            # # Merge segments logic
-            # if self.line_segment.shape[2] > 1:
-            #     merged_segments = []
-            #     used_indices = set()
-            #     num_segments = self.line_segment.shape[2]
+        # Merge consecutive segments after all clusters have been processed.
+        # Two consecutive segments are merged if:
+        #   1) The angle between their direction vectors is less than max_angle_merge
+        #      (accounts for segments pointing in opposite directions via min(angle, pi-angle))
+        #   2) The minimum distance between their closest endpoints is less than eps
+        # When merged, the new segment spans the two farthest-apart endpoints.
+        self.merge_segments()
 
-            #     for i in range(num_segments):
-            #         if i in used_indices:
-            #             continue
-
-            #         current_segment = self.line_segment[:, :, i]
-                    
-            #         for j in range(i + 1, num_segments):
-            #             if j in used_indices:
-            #                 continue
-
-            #             other_segment = self.line_segment[:, :, j]
-            #             min_dist = np.inf
-
-            #             # Check for collinearity and proximity
-            #             v1 = current_segment[1, :3] - current_segment[0, :3]
-            #             v2 = other_segment[1, :3] - other_segment[0, :3]
-                        
-            #             norm_v1 = np.linalg.norm(v1)
-            #             norm_v2 = np.linalg.norm(v2)
-
-            #             if norm_v1 == 0 or norm_v2 == 0:
-            #                 continue
-
-            #             # Angle between vectors
-            #             cos_angle = np.dot(v1, v2) / (norm_v1 * norm_v2)
-            #             angle = np.arccos(np.clip(cos_angle, -1.0, 1.0))
-
-            #             # Check if they are nearly parallel (angle close to 0 or pi)
-            #             if angle < 0.1 or angle > np.pi - 0.1:
-            #             # Check distance between endpoints
-            #                 endpoints1 = [current_segment[0, :3], current_segment[1, :3]]
-            #                 endpoints2 = [other_segment[0, :3], other_segment[1, :3]]
-            #                 min_dist = np.inf
-            #                 for p1 in endpoints1:
-            #                     for p2 in endpoints2:
-            #                         dist = np.linalg.norm(p1 - p2)
-            #                         if dist < min_dist:
-            #                             min_dist = dist
-                        
-            #             if min_dist < self.eps:
-            #                 # Merge segments
-            #                 all_points = np.vstack([endpoints1, endpoints2])
-            #                 distances = np.linalg.norm(all_points[:, np.newaxis, :] - all_points[np.newaxis, :, :], axis=2)
-            #                 max_dist_idx = np.unravel_index(np.argmax(distances), distances.shape)
-                            
-            #                 new_start = all_points[max_dist_idx[0]]
-            #                 new_end = all_points[max_dist_idx[1]]
-                            
-            #                 # Update current segment and mark the other as used
-            #                 current_segment = np.array([[new_start[0], new_start[1], new_start[2], current_segment[0, 3]],
-            #                             [new_end[0], new_end[1], new_end[2], current_segment[1, 3]]])
-            #                 used_indices.add(j)
-
-            #         merged_segments.append(current_segment)
-            #         used_indices.add(i)
-                    
-            #     if merged_segments:
-            #         self.line_segment = np.transpose(np.array(merged_segments), (1, 2, 0))
-    
         self.publish_segments()
+
+    def merge_segments(self):
+        """Iteratively merge physically adjacent line segments that are nearly collinear.
+
+        Two segments are considered mergeable if:
+          1) The minimum distance between any of their endpoints is less than self.eps
+             (i.e. they are physically next to each other)
+          2) The angle between their direction vectors is less than self.max_angle_merge
+             (accounts for opposite-pointing segments via min(angle, pi - angle))
+
+        When merged, the new segment spans the two farthest-apart endpoints.
+        The loop repeats until a full pass finds no mergeable pair.
+        """
+        if self.line_segment.shape[2] < 2:
+            return
+
+        merged = True
+        while merged:
+            merged = False
+            num_segments = self.line_segment.shape[2]
+            if num_segments < 2:
+                break
+
+            # Search all pairs (i, j) for the first mergeable pair
+            merge_i, merge_j = -1, -1
+            for i in range(num_segments):
+                if merge_i >= 0:
+                    break
+                seg_i = self.line_segment[:, :, i]
+                v1 = seg_i[1, :3] - seg_i[0, :3]
+                norm_v1 = np.linalg.norm(v1)
+                if norm_v1 == 0:
+                    continue
+
+                for j in range(i + 1, num_segments):
+                    seg_j = self.line_segment[:, :, j]
+                    v2 = seg_j[1, :3] - seg_j[0, :3]
+                    norm_v2 = np.linalg.norm(v2)
+                    if norm_v2 == 0:
+                        continue
+
+                    # --- Check endpoint proximity first (cheaper) ---
+                    ep_i = seg_i[:, :3]  # shape (2, 3)
+                    ep_j = seg_j[:, :3]
+                    dists = np.linalg.norm(
+                        ep_i[:, np.newaxis, :] - ep_j[np.newaxis, :, :], axis=2
+                    )  # shape (2, 2)
+                    if np.min(dists) >= self.eps:
+                        continue
+
+                    # --- Check angle ---
+                    cos_angle = np.dot(v1, v2) / (norm_v1 * norm_v2)
+                    angle = np.arccos(np.clip(cos_angle, -1.0, 1.0))
+                    angle = min(angle, np.pi - angle)  # handle opposite directions
+                    if angle >= self.max_angle_merge:
+                        continue
+
+                    # Both conditions met — record and break
+                    merge_i, merge_j = i, j
+                    break
+
+            if merge_i < 0:
+                break  # No mergeable pair found — done
+
+            # Perform the merge
+            seg_a = self.line_segment[:, :, merge_i]
+            seg_b = self.line_segment[:, :, merge_j]
+            all_endpoints = np.vstack([seg_a[:, :3], seg_b[:, :3]])  # shape (4, 3)
+            pairwise = np.linalg.norm(
+                all_endpoints[:, np.newaxis, :] - all_endpoints[np.newaxis, :, :], axis=2
+            )
+            far_idx = np.unravel_index(np.argmax(pairwise), pairwise.shape)
+            new_start = all_endpoints[far_idx[0]]
+            new_end = all_endpoints[far_idx[1]]
+
+            cid = seg_a[0, 3]
+            merged_seg = np.array([
+                [new_start[0], new_start[1], new_start[2], cid],
+                [new_end[0],   new_end[1],   new_end[2],   cid]
+            ])
+
+            # Remove the two old segments (higher index first to keep lower index valid)
+            self.line_segment = np.delete(self.line_segment, [merge_i, merge_j], axis=2)
+            # Append the merged segment
+            self.line_segment = np.dstack((self.line_segment, merged_seg))
+            merged = True
     
     def publish_segments(self):
         # Reshape the line segment data for publishing
@@ -526,9 +585,11 @@ class ScanSubscriber(Node):
     
     def vehicle_local_position_callback(self, msg):
         self.vehicle_local_position = msg
+        self.pose_history.add_position(self.get_clock().now().nanoseconds * 1e-9, [msg.x, msg.y, msg.z])
 
     def vehicle_orientation_callback(self, msg):
         self.vehicle_orientation = msg
+        self.pose_history.add_orientation(self.get_clock().now().nanoseconds * 1e-9, msg.q)
 
 def main(args=None):
     rclpy.init(args=args)
