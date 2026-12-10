@@ -34,7 +34,7 @@ class BITMPCSetpointReader(Node):
     def timer_callback(self):
         msg = FDSetpoint()
         # Open the CSV file and read its contents
-        with open(home_path + '/carl_ws/src/carl_ws_src/folding_drone/folding_drone/setpoints_BIT_MPC_environment6.csv', 'r') as csvfile:
+        with open(home_path + '/carl_ws/src/carl_ws_src/morphocopter_planning/morphocopter_planning/setpoints_BIT_MPC_environment6.csv', 'r') as csvfile:
             csvreader = list(csv.reader(csvfile))  # Convert the reader object to a list
 
         t1 = self.get_clock().now().nanoseconds * 10**(-9)

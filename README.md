@@ -83,17 +83,19 @@ sudo ldconfig
 
 ### 5. Clone and Build This Repository
 
-Clone `morphocopter_mpc` into your ROS 2 workspace source directory and build with colcon:
+> **Important:** The repository must be cloned to `~/carl_ws/src/carl_ws_src`, i.e. a workspace named `carl_ws` in your home folder, with the repository in a folder named `carl_ws_src`. The nodes read settings and data files (e.g. `common.py`, CSV tables) from this path, so the code will not run from any other location.
+
+Clone the repository to that path, create the folder the controllers write their logs to, and build with colcon:
 
 ```bash
-cd ~/<your_ros2_ws>/src
-git clone https://github.com/harshjmodi1996/morphocopter_mpc.git
-cd ~/<your_ros2_ws>
+mkdir -p ~/carl_ws/src
+cd ~/carl_ws/src
+git clone https://github.com/harshjmodi1996/morphocopter_mpc.git carl_ws_src
+mkdir -p ~/carl_ws/log/custom_logs/folding_drone/log_files
+cd ~/carl_ws
 colcon build
 source install/local_setup.bash
 ```
-
-> **Note:** Replace `<your_ros2_ws>` with the path to your ROS 2 workspace (e.g., `carl_ws`).
 
 ---
 
@@ -119,9 +121,7 @@ This file and both `common.py` files are read from the source folder, so a chang
 
 ## Running the MPC Simulation
 
-The simulation requires **multiple terminals**. Open a separate terminal for each step below. Make sure you source your ROS 2 workspace in each terminal.
-
-> **Note:** Replace any instance of `<your_directory>` with the actual path to your workspace source folder.
+The simulation requires **multiple terminals**. Open a separate terminal for each step below. Make sure you source your ROS 2 workspace (`source ~/carl_ws/install/local_setup.bash`) in each terminal.
 
 ### Terminal 1 — Start the Micro-XRCE-DDS Agent
 
@@ -175,7 +175,7 @@ Run the MPC that matches `MPC_TYPE` in `config/mpc_selection.py`.
 **Split MPC** (`MPC_TYPE = 'split'`):
 
 ```bash
-cd ~/<your_directory>/morphocopter_planning/acados_mpc3
+cd ~/carl_ws/src/carl_ws_src/morphocopter_planning/acados_mpc3
 source env/bin/activate
 export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:"<your_acados_path>/lib"
 export ACADOS_SOURCE_DIR="<your_acados_path>"
@@ -185,7 +185,7 @@ ros2 run morphocopter_planning acados_mpc3
 **Single MPC** (`MPC_TYPE = 'mono'`):
 
 ```bash
-cd ~/<your_directory>/morphocopter_planning/acados_mpc
+cd ~/carl_ws/src/carl_ws_src/morphocopter_planning/acados_mpc
 source env/bin/activate
 export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:"<your_acados_path>/lib"
 export ACADOS_SOURCE_DIR="<your_acados_path>"

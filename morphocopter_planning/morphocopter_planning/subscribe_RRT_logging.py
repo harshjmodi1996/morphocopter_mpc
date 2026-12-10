@@ -18,7 +18,7 @@ class RRTWaypointLogger(Node):
             10)
         
         # Define the CSV file path
-        self.csv_file_path = '/home/harshmodi/carl_ws/src/carl_ws_src/morphocopter_planning/acados_mpc/tracks/morphocopter_waypoints.csv'
+        self.csv_file_path = os.path.join(os.path.expanduser('~'), 'carl_ws/src/carl_ws_src/morphocopter_planning/acados_mpc/tracks/morphocopter_waypoints.csv')
         
         # Overwrite the previous file when the node is re-run
         with open(self.csv_file_path, mode='w') as file:

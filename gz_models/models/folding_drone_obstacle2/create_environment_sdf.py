@@ -231,7 +231,7 @@ if __name__ == '__main__':
 
     # --- Material Configuration ---
     # Set the path to your texture file. Use an absolute path for best results.
-    wall_texture = '/home/harshmodi/PX4-Autopilot/Tools/simulation/gz/models/folding_drone_obstacle2/materials/textures/brickwall.png'
+    wall_texture = os.path.join(os.path.expanduser('~'), 'PX4-Autopilot/Tools/simulation/gz/models/folding_drone_obstacle2/materials/textures/brickwall.png')
 
     # Generate the SDF file from the CSV definition
     create_sdf_from_csv(

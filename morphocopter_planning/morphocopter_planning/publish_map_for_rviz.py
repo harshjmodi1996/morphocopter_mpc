@@ -13,7 +13,7 @@ class MapPublisher(Node):
         super().__init__('map_publisher')
 
         # Path to your YAML file
-        yaml_path = "/home/harshmodi/PX4-Autopilot/Tools/simulation/gz/models/realistic_room/map.yaml"
+        yaml_path = os.path.join(os.path.expanduser('~'), 'PX4-Autopilot/Tools/simulation/gz/models/realistic_room/map.yaml')
         self.get_logger().info(f"Loading map YAML: {yaml_path}")
 
         if not os.path.exists(yaml_path):
