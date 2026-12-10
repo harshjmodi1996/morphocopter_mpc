@@ -391,7 +391,7 @@ def log_data(state_steps, control_steps, yref_steps, mpc_iter, t0, e, nx, ny, nu
         yref_steps_arr = np.stack(yref_steps, axis=2)
         W_steps_arr = np.stack(W_steps, axis=2)
 
-        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'log', 'exception_log_all_run.csv'), 'w') as f:
+        with open(home_path+'/carl_ws/src/carl_ws_src/morphocopter_planning/acados_mpc/log/exception_log_all_run.csv', 'w') as f:
             writer = csv.writer(f)
             writer.writerow(['Exception occurred:', str(e)])
             writer.writerow(['Last iteration:', mpc_iter])

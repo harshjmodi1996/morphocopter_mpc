@@ -464,7 +464,7 @@ def log_data(state_steps, control_steps, yref_steps, mpc_iter, t0, e, nx, ny, nu
         yref_steps_arr = np.stack(yref_steps, axis=2)
         W_steps_arr = np.stack(W_steps, axis=2)
 
-        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'log', 'exception_log_all_run.csv'), 'w') as f:
+        with open(home_path+'/carl_ws/src/carl_ws_src/morphocopter_planning/acados_mpc3/log/exception_log_all_run.csv', 'w') as f:
             writer = csv.writer(f)
             writer.writerow(['Exception occurred:', str(e)])
             writer.writerow(['Last iteration:', mpc_iter])
@@ -514,7 +514,7 @@ def log_data_split(state_steps_pos, control_steps_pos, yref_steps_pos, W_steps_p
         t0:                float — last simulation time
         e:                 str — exit reason / exception string
         costs:             list of floats — total cost per iteration
-        home_path:         str — unused, the log is written to log/ next to this file
+        home_path:         str — home directory path
     """
     if not state_steps_pos:
         print("No data to log.")
@@ -541,7 +541,7 @@ def log_data_split(state_steps_pos, control_steps_pos, yref_steps_pos, W_steps_p
     y_att = np.stack(yref_steps_att, axis=2)
     w_att = np.stack(W_steps_att, axis=2)
 
-    log_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'log', 'exception_log_all_run.csv')
+    log_path = home_path + '/carl_ws/src/carl_ws_src/morphocopter_planning/acados_mpc3/log/exception_log_all_run.csv'
 
     with open(log_path, 'w') as f:
         writer = csv.writer(f)

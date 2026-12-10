@@ -22,11 +22,6 @@ find_package(geometry_msgs REQUIRED)
 # no root required. Part of the same libpigpio-dev package.
 find_library(PIGPIOD_IF2_LIBRARY pigpiod_if2 REQUIRED)
 
-# The cloned repository (one folder above this package). The nodes read gains.csv and PWM_data.csv from it at
-# run time, see include/cpp_folding_drone/source_paths.hpp.
-get_filename_component(MORPHOCOPTER_MPC_SOURCE_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/.." ABSOLUTE)
-add_compile_definitions(MORPHOCOPTER_MPC_SOURCE_ROOT="${MORPHOCOPTER_MPC_SOURCE_ROOT}")
-
 # ── attitude_control ──────────────────────────────────────────────────────────
 add_executable(attitude_control
   src/attitude_control.cpp

@@ -9,9 +9,8 @@ from px4_msgs.msg import VehicleLocalPosition
 from std_msgs.msg import Float32
 import math
 import os
-from folding_drone.source_paths import REPO_ROOT   # cloned repository, see folding_drone/source_paths.py
 import sys
-sys.path.append(os.path.join(REPO_ROOT, 'morphocopter_planning/config'))
+sys.path.append(os.path.join(os.path.expanduser('~'), 'carl_ws/src/carl_ws_src/morphocopter_planning/config'))
 from mpc_selection import MPC_SETTINGS_DIR   # 'split' (acados_mpc3) or 'mono' (acados_mpc), set in config/mpc_selection.py
 sys.path.append(MPC_SETTINGS_DIR)
 from common import lidar_latency_compensation, lidar_latency   # settings live in the selected MPC's common.py

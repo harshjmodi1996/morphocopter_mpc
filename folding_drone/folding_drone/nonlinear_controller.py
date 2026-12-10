@@ -12,8 +12,7 @@ import os
 import sys
 import csv
 home_path = os.path.expanduser('~')
-from folding_drone.source_paths import REPO_ROOT, LOG_DIR   # cloned repository and log folder, see folding_drone/source_paths.py
-sys.path.insert(1,os.path.join(REPO_ROOT, 'folding_drone/folding_drone'))  # file path for conversion_functions
+sys.path.insert(1,home_path + '/carl_ws/src/carl_ws_src/folding_drone/folding_drone')  # file path for conversion_functions
 # import file
 from conversion_functions import *  # Functions defining conversion between rotation matrix, quaternion and euler angles
 
@@ -170,7 +169,7 @@ class NonlinearController(Node):
         self.actual_joint_angle_subscriptions = self.create_subscription(Float32, '/folding_drone/out/actual_joint_angle', self.actual_joint_angle_callback, qos_profile=qos_policy)
         
         current_datetime = str(datetime.datetime.now())
-        self.filename=os.path.join(LOG_DIR, 'nonlinear_controller_')+current_datetime[0:4]+current_datetime[5:7]+current_datetime[8:10]+"_"+current_datetime[11:13]+current_datetime[14:16]+current_datetime[17:19]+".csv"
+        self.filename=home_path+"/carl_ws/log/custom_logs/folding_drone/log_files/nonlinear_controller_"+current_datetime[0:4]+current_datetime[5:7]+current_datetime[8:10]+"_"+current_datetime[11:13]+current_datetime[14:16]+current_datetime[17:19]+".csv"
 
         with open(self.filename, 'w') as csvfile:
             csvwriter = csv.writer(csvfile)

@@ -7,8 +7,7 @@ import csv
 import sys
 import os
 home_path = os.path.expanduser('~')
-from folding_drone.source_paths import REPO_ROOT   # cloned repository, see folding_drone/source_paths.py
-sys.path.insert(1,os.path.join(REPO_ROOT, 'folding_drone/folding_drone'))  # file path for conversion_functions
+sys.path.insert(1,home_path + '/carl_ws/src/carl_ws_src/folding_drone/folding_drone')  # file path for conversion_functions
 
 #Importing Required Messages
 from geometry_msgs.msg import Point
@@ -35,7 +34,7 @@ class BITMPCSetpointReader(Node):
     def timer_callback(self):
         msg = FDSetpoint()
         # Open the CSV file and read its contents
-        with open(os.path.join(REPO_ROOT, 'morphocopter_planning/morphocopter_planning/setpoints_BIT_MPC_environment6.csv'), 'r') as csvfile:
+        with open(home_path + '/carl_ws/src/carl_ws_src/morphocopter_planning/morphocopter_planning/setpoints_BIT_MPC_environment6.csv', 'r') as csvfile:
             csvreader = list(csv.reader(csvfile))  # Convert the reader object to a list
 
         t1 = self.get_clock().now().nanoseconds * 10**(-9)

@@ -10,8 +10,7 @@ import sys
 import os
 import csv
 home_path = os.path.expanduser('~')
-from folding_drone.source_paths import REPO_ROOT   # cloned repository, see folding_drone/source_paths.py
-sys.path.insert(1,os.path.join(REPO_ROOT, 'folding_drone/folding_drone'))  # file path for conversion_functions
+sys.path.insert(1,home_path + '/carl_ws/src/carl_ws_src/folding_drone/folding_drone')  # file path for conversion_functions
 # import file
 from conversion_functions import *  # Functions defining conversion between rotation matrix, quaternion and euler angles
 
@@ -72,7 +71,7 @@ class AttitudeControl(Node):
    #     self.vehicle_attitude = msg.q
 
     def thrust_update_from_csv(self):
-        csvreader = csv.reader(open(os.path.join(REPO_ROOT, 'folding_drone/folding_drone/thrust.csv')))
+        csvreader = csv.reader(open(home_path + '/carl_ws/src/carl_ws_src/folding_drone/folding_drone/thrust.csv'))
         for row in csvreader:
             self.thrust = float(row[0])
             self.torque = [float(row[1]),float(row[2]),float(row[3])]

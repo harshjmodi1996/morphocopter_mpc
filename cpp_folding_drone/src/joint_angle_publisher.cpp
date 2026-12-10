@@ -23,8 +23,6 @@
 
 #include <pigpiod_if2.h>     // daemon client — no root required
 
-#include "cpp_folding_drone/source_paths.hpp"
-
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
@@ -109,15 +107,16 @@ public:
 private:
     // ─────────────────────── PWM data loader ──────────────────────────
     /**
-     * Reads <repository>/folding_drone/folding_drone/PWM_data.csv
+     * Reads ~/carl_ws/src/carl_ws_src/folding_drone/folding_drone/PWM_data.csv
      * Each row: PWM_value, joint_angle_rad
      * Populates pwm_data_ as a vector of {pwm, angle} pairs.
      * Rows that cannot be parsed as numbers are silently skipped.
      */
     void load_pwm_data()
     {
+        const std::string home_path = std::string(getenv("HOME"));
         const std::string csv_path  =
-            cpp_folding_drone::repo_root() + "/folding_drone/folding_drone/PWM_data.csv";
+            home_path + "/carl_ws/src/carl_ws_src/folding_drone/folding_drone/PWM_data.csv";
 
         std::ifstream file(csv_path);
         if (!file.is_open()) {
