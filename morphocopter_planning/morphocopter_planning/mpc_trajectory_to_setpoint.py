@@ -7,7 +7,7 @@ import os
 import sys
 home_path = os.path.expanduser('~')
 dir_path = os.path.dirname(os.path.realpath(__file__))
-sys.path.append(os.path.abspath(os.path.join(home_path+'/carl_ws/src/carl_ws_src/morphocopter_planning/acados_mpc')))
+sys.path.append(os.path.abspath(os.path.join(home_path+'/carl_ws/src/carl_ws_src/morphocopter_planning/acados_mpc3')))
 from common import *
 
 class TrajectoryFollower(Node):
@@ -91,7 +91,7 @@ class TrajectoryFollower(Node):
             self.trajectory_point_counter += 1 
             self.base_time = self.get_clock().now().nanoseconds*10**(-9)  # Reset base time for the next point
 
-        self.trajectory_point_counter = min(self.trajectory_point_counter,N-2)  # Ensure i does not exceed the number of trajectory points
+        self.trajectory_point_counter = min(self.trajectory_point_counter,4)  # Ensure i does not exceed the number of trajectory points
         i = self.trajectory_point_counter
 
         msg.position.x = self.trajectory_data[0, i+2]

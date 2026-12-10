@@ -87,7 +87,7 @@ Clone `morphocopter_mpc` into your ROS 2 workspace source directory and build wi
 
 ```bash
 cd ~/<your_ros2_ws>/src
-git clone https://anonymous.4open.science/r/morphocopter_mpc-F896.git
+git clone https://github.com/harshjmodi1996/morphocopter_mpc.git
 cd ~/<your_ros2_ws>
 colcon build
 source install/local_setup.bash
@@ -160,11 +160,46 @@ ros2 run morphocopter_planning acados_mpc
 
 > **Note:** Replace `<your_acados_path>` with the path to your local Acados installation (e.g., `/home/<user>/acados`).
 
+**Split MPC (`acados_mpc3`).** To run the split MPC instead of the single MPC, use the `acados_mpc3` folder and node in this terminal:
+
+```bash
+cd ~/<your_directory>/morphocopter_planning/acados_mpc3
+source env/bin/activate
+export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:"<your_acados_path>/lib"
+export ACADOS_SOURCE_DIR="<your_acados_path>"
+ros2 run morphocopter_planning acados_mpc3
+```
+
+See [Split MPC (`acados_mpc3`)](#split-mpc-acados_mpc3) below for how it works and where its settings are.
+
 ### Terminal 9 — Launch the Folding Drone Simulation
 
 ```bash
 ros2 launch folding_drone launch.py
 ```
+
+---
+
+## Split MPC (`acados_mpc3`)
+
+`acados_mpc3` splits the controller into two OCPs that are solved one after the other at every iteration:
+
+1. **Position MPC**: a point-mass double integrator (states: position and velocity; controls: accelerations). It plans the trajectory of the drone center along the reference waypoints, with an obstacle cost on the LiDAR line segments evaluated at the center.
+2. **Yaw + joint-angle MPC**: given the planned center trajectory, it plans yaw and arm joint angle (states: yaw, yaw rate, joint angle, joint rate; controls: yaw torque, joint torque). The obstacle cost is evaluated at the four propeller corners, so the drone folds and turns to pass through narrow gaps.
+
+| File | Purpose |
+|---|---|
+| `morphocopter_planning/morphocopter_planning/acados_mpc3.py` | ROS 2 node (`ros2 run morphocopter_planning acados_mpc3`) |
+| `morphocopter_planning/acados_mpc3/common.py` | All settings: horizon, weights, limits, reference track, LiDAR latency compensation |
+| `morphocopter_planning/acados_mpc3/acados_settings_position.py`, `sys_dynamics_position.py` | Position OCP |
+| `morphocopter_planning/acados_mpc3/acados_settings_attitude.py`, `sys_dynamics_attitude.py` | Yaw + joint-angle OCP |
+| `morphocopter_planning/acados_mpc3/tracks/` | Reference waypoint files (select one with `track` in `common.py`) |
+
+Notes:
+
+- `lidar_data_processor`, `lidar_data_forwarder` and `mpc_trajectory_to_setpoint` read their settings from `acados_mpc3/common.py`.
+- The generated solver code is included in `acados_mpc3/c_generated_code` and is loaded as is (`building_flag = False` in `common.py`). If you change the OCP, or the included libraries don't load on your machine, set `building_flag = True` for one run to regenerate and rebuild the solvers, then set it back to `False`.
+- `lidar_latency_compensation` in `common.py` pairs each LiDAR scan with the pose from `lidar_latency` seconds earlier. Its default (0.11 s) was measured on the hardware setup.
 
 ---
 
