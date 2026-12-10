@@ -7,7 +7,9 @@ import os
 import sys
 home_path = os.path.expanduser('~')
 dir_path = os.path.dirname(os.path.realpath(__file__))
-sys.path.append(os.path.abspath(os.path.join(home_path+'/carl_ws/src/carl_ws_src/morphocopter_planning/acados_mpc3')))
+sys.path.append(os.path.join(os.path.expanduser('~'), 'carl_ws/src/carl_ws_src/morphocopter_planning/config'))
+from mpc_selection import MPC_SETTINGS_DIR   # 'split' (acados_mpc3) or 'mono' (acados_mpc), set in config/mpc_selection.py
+sys.path.append(MPC_SETTINGS_DIR)
 from common import *
 
 class TrajectoryFollower(Node):

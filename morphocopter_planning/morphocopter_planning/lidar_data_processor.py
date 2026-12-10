@@ -11,7 +11,9 @@ from std_msgs.msg import Float32
 from px4_msgs.msg import VehicleLocalPosition
 home_path = os.path.expanduser('~')
 sys.path.insert(1,home_path + '/carl_ws/src/carl_ws_src/folding_drone/folding_drone')  # file path for conversion_functions
-sys.path.append(os.path.abspath(os.path.join(home_path+'/carl_ws/src/carl_ws_src/morphocopter_planning/acados_mpc3')))
+sys.path.append(os.path.join(os.path.expanduser('~'), 'carl_ws/src/carl_ws_src/morphocopter_planning/config'))
+from mpc_selection import MPC_SETTINGS_DIR   # 'split' (acados_mpc3) or 'mono' (acados_mpc), set in config/mpc_selection.py
+sys.path.append(MPC_SETTINGS_DIR)
 from common import *
 from conversion_functions import q2rotmat, euclidean_distance
 

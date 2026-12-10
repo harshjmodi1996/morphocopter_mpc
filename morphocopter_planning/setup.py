@@ -17,7 +17,7 @@ setup(
     install_requires=['setuptools'],
     zip_safe=True,
     maintainer='Harsh Modi',
-    maintainer_email='harsh.modi@tamu.edu',
+    maintainer_email='harshjmodi1996@gmail.com',
     description='This package is responsible for creating feasible collision free path for a folding drone named morphocopter',
     license='Apache-2.0',
     # tests_require=['pytest'],

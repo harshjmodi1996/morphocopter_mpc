@@ -46,6 +46,8 @@ home_path = os.path.expanduser('~')
 dir_path = os.path.dirname(os.path.realpath(__file__))
 sys.path.append(os.path.abspath(os.path.join(home_path+'/carl_ws/src/carl_ws_src/morphocopter_planning/acados_mpc')))
 from common import *  # imports nessary parameters of the morphocopter
+sys.path.append(os.path.join(home_path, 'carl_ws/src/carl_ws_src/morphocopter_planning/config'))
+from mpc_selection import MPC_TYPE   # helper nodes follow this; should be 'mono' for this node
 from acados_settings import AcadosCustomOcp
 
 sys.path.insert(1,home_path + '/carl_ws/src/carl_ws_src/folding_drone/folding_drone')  # file path for conversion_functions
@@ -56,6 +58,9 @@ from conversion_functions import *  # Functions defining conversion between rota
 class AcadosMPCNode(Node):
     def __init__(self):
         super().__init__('acados_mpc_node')
+        if MPC_TYPE != 'mono':
+            self.get_logger().warn(f"config/mpc_selection.py has MPC_TYPE = '{MPC_TYPE}', but this is the "
+                                   f"single MPC: set MPC_TYPE = 'mono' so the LiDAR and setpoint nodes use the same settings")
         self.get_logger().info('Initializing Acados MPC Node...')
 
         qos_policy = rclpy.qos.QoSProfile(reliability=rclpy.qos.ReliabilityPolicy.BEST_EFFORT,

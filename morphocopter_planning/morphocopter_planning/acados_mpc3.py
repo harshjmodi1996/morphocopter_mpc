@@ -28,6 +28,8 @@ sys.path.append(os.path.abspath(os.path.join(
     home_path + '/carl_ws/src/carl_ws_src/morphocopter_planning/acados_mpc3')))
 
 from common import *
+sys.path.append(os.path.join(home_path, 'carl_ws/src/carl_ws_src/morphocopter_planning/config'))
+from mpc_selection import MPC_TYPE   # helper nodes follow this; should be 'split' for this node
 from acados_settings_position import AcadosPositionOcp
 from acados_settings_attitude import AcadosAttitudeOcp
 
@@ -38,6 +40,9 @@ from conversion_functions import *
 class AcadosMPCNode(Node):
     def __init__(self):
         super().__init__('acados_split_mpc_node')
+        if MPC_TYPE != 'split':
+            self.get_logger().warn(f"config/mpc_selection.py has MPC_TYPE = '{MPC_TYPE}', but this is the "
+                                   f"split MPC: set MPC_TYPE = 'split' so the LiDAR and setpoint nodes use the same settings")
         self.get_logger().info('Initializing Split MPC Node (Position + Attitude)...')
 
         qos_policy = rclpy.qos.QoSProfile(
