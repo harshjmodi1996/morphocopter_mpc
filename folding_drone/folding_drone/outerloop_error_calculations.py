@@ -11,7 +11,8 @@ import os
 import sys
 import csv
 home_path = os.path.expanduser('~')
-sys.path.insert(1,home_path + '/carl_ws/src/carl_ws_src/folding_drone/folding_drone')  # file path for conversion_functions
+from folding_drone.source_paths import REPO_ROOT, LOG_DIR   # cloned repository and log folder, see folding_drone/source_paths.py
+sys.path.insert(1,os.path.join(REPO_ROOT, 'folding_drone/folding_drone'))  # file path for conversion_functions
 
 #Importing Required Messages
 from px4_msgs.msg import VehicleLocalPosition
@@ -71,7 +72,7 @@ class OuterloopErrorCalculations(Node):
         self.simulation_confirmation = self.create_subscription(Bool,'/folding_drone/in/is_simulation',self.simulation_confirmation_callback, qos_profile=qos_policy)
 
         current_datetime = str(datetime.datetime.now())
-        self.filename=home_path+"/carl_ws/log/custom_logs/folding_drone/log_files/outerloop_error_calculations"+current_datetime[0:4]+current_datetime[5:7]+current_datetime[8:10]+"_"+current_datetime[11:13]+current_datetime[14:16]+current_datetime[17:19]+".csv"
+        self.filename=os.path.join(LOG_DIR, 'outerloop_error_calculations')+current_datetime[0:4]+current_datetime[5:7]+current_datetime[8:10]+"_"+current_datetime[11:13]+current_datetime[14:16]+current_datetime[17:19]+".csv"
 
         with open(self.filename, 'w') as csvfile:
             csvwriter = csv.writer(csvfile)

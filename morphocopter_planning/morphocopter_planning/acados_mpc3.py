@@ -24,16 +24,16 @@ import os
 import sys
 
 home_path = os.path.expanduser('~')
-sys.path.append(os.path.abspath(os.path.join(
-    home_path + '/carl_ws/src/carl_ws_src/morphocopter_planning/acados_mpc3')))
+from folding_drone.source_paths import REPO_ROOT   # cloned repository, see folding_drone/source_paths.py
+sys.path.append(os.path.join(REPO_ROOT, 'morphocopter_planning/acados_mpc3'))
 
 from common import *
-sys.path.append(os.path.join(home_path, 'carl_ws/src/carl_ws_src/morphocopter_planning/config'))
+sys.path.append(os.path.join(REPO_ROOT, 'morphocopter_planning/config'))
 from mpc_selection import MPC_TYPE   # helper nodes follow this; should be 'split' for this node
 from acados_settings_position import AcadosPositionOcp
 from acados_settings_attitude import AcadosAttitudeOcp
 
-sys.path.insert(1, home_path + '/carl_ws/src/carl_ws_src/folding_drone/folding_drone')
+sys.path.insert(1, os.path.join(REPO_ROOT, 'folding_drone/folding_drone'))
 from conversion_functions import *
 
 

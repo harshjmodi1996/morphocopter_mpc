@@ -43,14 +43,15 @@ import casadi as ca
 import os
 import sys
 home_path = os.path.expanduser('~')
+from folding_drone.source_paths import REPO_ROOT   # cloned repository, see folding_drone/source_paths.py
 dir_path = os.path.dirname(os.path.realpath(__file__))
-sys.path.append(os.path.abspath(os.path.join(home_path+'/carl_ws/src/carl_ws_src/morphocopter_planning/acados_mpc')))
+sys.path.append(os.path.join(REPO_ROOT, 'morphocopter_planning/acados_mpc'))
 from common import *  # imports nessary parameters of the morphocopter
-sys.path.append(os.path.join(home_path, 'carl_ws/src/carl_ws_src/morphocopter_planning/config'))
+sys.path.append(os.path.join(REPO_ROOT, 'morphocopter_planning/config'))
 from mpc_selection import MPC_TYPE   # helper nodes follow this; should be 'mono' for this node
 from acados_settings import AcadosCustomOcp
 
-sys.path.insert(1,home_path + '/carl_ws/src/carl_ws_src/folding_drone/folding_drone')  # file path for conversion_functions
+sys.path.insert(1,os.path.join(REPO_ROOT, 'folding_drone/folding_drone'))  # file path for conversion_functions
 # import file
 from conversion_functions import *  # Functions defining conversion between rotation matrix, quaternion and euler angles
 

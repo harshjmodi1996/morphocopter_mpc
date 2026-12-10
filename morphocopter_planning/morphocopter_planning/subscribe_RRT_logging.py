@@ -4,6 +4,7 @@ from geometry_msgs.msg import PoseArray, PoseStamped
 from folding_drone_msgs.msg import FD4DPoseArray, FD4DPose
 import csv
 import os
+from folding_drone.source_paths import REPO_ROOT   # cloned repository, see folding_drone/source_paths.py
 
 class RRTWaypointLogger(Node):
     def __init__(self):
@@ -18,7 +19,7 @@ class RRTWaypointLogger(Node):
             10)
         
         # Define the CSV file path
-        self.csv_file_path = '/home/harshmodi/carl_ws/src/carl_ws_src/morphocopter_planning/acados_mpc/tracks/morphocopter_waypoints.csv'
+        self.csv_file_path = os.path.join(REPO_ROOT, 'morphocopter_planning/acados_mpc/tracks/morphocopter_waypoints.csv')
         
         # Overwrite the previous file when the node is re-run
         with open(self.csv_file_path, mode='w') as file:

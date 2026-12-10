@@ -10,7 +10,8 @@ import csv
 import sys
 import os
 home_path = os.path.expanduser('~')
-sys.path.insert(1,home_path + '/carl_ws/src/carl_ws_src/folding_drone/folding_drone')  # file path for conversion_functions
+from folding_drone.source_paths import REPO_ROOT   # cloned repository, see folding_drone/source_paths.py
+sys.path.insert(1,os.path.join(REPO_ROOT, 'folding_drone/folding_drone'))  # file path for conversion_functions
 
 #Importing Required Messages
 from folding_drone_msgs.msg import FDWaypoint
@@ -41,7 +42,7 @@ class SmoothWaypointsFromFixedSetpoint(Node):
 
     def timer_callback(self):
 
-        csvreader = csv.reader(open(home_path + '/carl_ws/src/carl_ws_src/folding_drone/folding_drone/setpoint.csv'))
+        csvreader = csv.reader(open(os.path.join(REPO_ROOT, 'folding_drone/folding_drone/setpoint.csv')))
         for row in csvreader:
             target_position = Pose(position=Point(x = float(row[0]), y = float(row[1]), z = float(row[2])))
             yaw = float(row[3])

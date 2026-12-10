@@ -1,3 +1,4 @@
+import os
 import rclpy
 from rclpy.node import Node
 from geometry_msgs.msg import PoseStamped, Quaternion
@@ -28,11 +29,11 @@ class RRTPlanner(Node):
         p.setAdditionalSearchPath(pybullet_data.getDataPath())
 
         # Load the robot *without* fixed base.  This is CRUCIAL for attitude control.
-        self.robot_id = p.loadURDF("/home/harshmodi/PX4-Autopilot/Tools/simulation/gz/models/folding_drone_base_v2/model.urdf", [0, 0, 0], p.getQuaternionFromEuler([0, 0, 0]), useFixedBase=False)
+        self.robot_id = p.loadURDF(os.path.join(os.path.expanduser('~'), 'PX4-Autopilot/Tools/simulation/gz/models/folding_drone_base_v2/model.urdf'), [0, 0, 0], p.getQuaternionFromEuler([0, 0, 0]), useFixedBase=False)
 
         # Load obstacles from URDF
         self.obstacle_ids = []
-        self.obstacle_ids.append(p.loadURDF("/home/harshmodi/PX4-Autopilot/Tools/simulation/gz/models/folding_drone_obstacle1/model.urdf", [0, 0, 0], p.getQuaternionFromEuler([0, 0, 0])))
+        self.obstacle_ids.append(p.loadURDF(os.path.join(os.path.expanduser('~'), 'PX4-Autopilot/Tools/simulation/gz/models/folding_drone_obstacle1/model.urdf'), [0, 0, 0], p.getQuaternionFromEuler([0, 0, 0])))
 
         self.plan()
 

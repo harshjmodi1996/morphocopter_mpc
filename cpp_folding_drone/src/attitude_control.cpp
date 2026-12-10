@@ -26,6 +26,7 @@
 
 // User-supplied conversion utilities (equivalent to conversion_functions.py)
 #include "cpp_folding_drone/conversion_functions.hpp"
+#include "cpp_folding_drone/source_paths.hpp"
 
 #include <array>
 #include <cmath>
@@ -106,8 +107,7 @@ public:
             std::bind(&AttitudeControl::actual_joint_angle_callback, this, std::placeholders::_1));
 
         // ── CSV log ─────────────────────────────────────────────────────
-        const std::string home_path = std::string(getenv("HOME"));
-        const std::string log_dir   = home_path + "/carl_ws/log/custom_logs/folding_drone/log_files/";
+        const std::string log_dir   = cpp_folding_drone::log_dir();
 
         auto t = std::time(nullptr);
         auto tm = *std::localtime(&t);
@@ -155,7 +155,7 @@ private:
     // ─────────────────────── gain loader ──────────────────────────────
     /**
      * Reads PID gains and physical parameters from:
-     *   ~/carl_ws/config/folding_drone/gains.csv
+     *   <repository>/cpp_folding_drone/src/gains.csv
      *
      * CSV format (header row required, order does not matter):
      *   parameter,value
@@ -167,8 +167,7 @@ private:
      */
     void load_gains_from_csv()
     {
-        const std::string home_path = std::string(getenv("HOME"));
-        const std::string gains_file = home_path + "/carl_ws/src/carl_ws_src/cpp_folding_drone/src/gains.csv";
+        const std::string gains_file = cpp_folding_drone::repo_root() + "/cpp_folding_drone/src/gains.csv";
 
         // ── Defaults ────────────────────────────────────────────────────
         std::map<std::string, double> params = {

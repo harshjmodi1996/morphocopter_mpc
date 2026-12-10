@@ -95,6 +95,14 @@ source install/local_setup.bash
 
 > **Note:** Replace `<your_ros2_ws>` with the path to your ROS 2 workspace (e.g., `carl_ws`).
 
+You can clone the repository anywhere and under any folder name. Some nodes read files directly from the cloned source folder, such as the MPC settings in `common.py` and the CSV tables, so editing them needs no rebuild. `colcon build` records where the clone is. If you move or rename the clone, either rebuild, or point the nodes to the clone in every terminal:
+
+```bash
+export MORPHOCOPTER_MPC_ROOT=~/<your_ros2_ws>/src/morphocopter_mpc
+```
+
+Controller CSV logs are written to `<your_ros2_ws>/log/custom_logs/folding_drone/log_files/`. This folder is created if it doesn't exist.
+
 ---
 
 ## Choosing Single or Split MPC

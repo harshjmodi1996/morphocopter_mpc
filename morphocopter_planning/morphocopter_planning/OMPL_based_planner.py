@@ -1,3 +1,4 @@
+import os
 import rclpy
 from rclpy.node import Node
 from geometry_msgs.msg import Pose, Point, Vector3
@@ -23,7 +24,7 @@ class OMPLPlanner(Node):
         p.connect(p.GUI)
         p.setAdditionalSearchPath(pybullet_data.getDataPath())
         p.setRealTimeSimulation(0)
-        self.robot_id = p.loadURDF("/home/harshmodi/PX4-Autopilot/Tools/simulation/gz/models/folding_drone_base_v2/model.urdf", [0, 0, 0], p.getQuaternionFromEuler([0, 0, 0]))
+        self.robot_id = p.loadURDF(os.path.join(os.path.expanduser('~'), 'PX4-Autopilot/Tools/simulation/gz/models/folding_drone_base_v2/model.urdf'), [0, 0, 0], p.getQuaternionFromEuler([0, 0, 0]))
 
         # Get joint index for upper_arm_joint
         self.upper_arm_joint_index = self.get_joint_index("upper_arm_joint")
@@ -32,7 +33,7 @@ class OMPLPlanner(Node):
 
         # Load obstacles f00000000000000000000000000000000000000rom URDF
         self.obstacle_ids = []
-        self.obstacle_ids.append(p.loadURDF("/home/harshmodi/PX4-Autopilot/Tools/simulation/gz/models/cluttered_obstacles_3dgs/model.urdf", [0, 0, 0.5], p.getQuaternionFromEuler([0, 0, 0])))
+        self.obstacle_ids.append(p.loadURDF(os.path.join(os.path.expanduser('~'), 'PX4-Autopilot/Tools/simulation/gz/models/cluttered_obstacles_3dgs/model.urdf'), [0, 0, 0.5], p.getQuaternionFromEuler([0, 0, 0])))
 
         # # Define the space bounds - for others
         # self.space_bounds = ob.RealVectorBounds(5)

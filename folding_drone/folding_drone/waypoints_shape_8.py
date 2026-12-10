@@ -10,7 +10,8 @@ import csv
 import sys
 import os
 home_path = os.path.expanduser('~')
-sys.path.insert(1,home_path + '/carl_ws/src/carl_ws_src/folding_drone/folding_drone')  # file path for conversion_functions
+from folding_drone.source_paths import REPO_ROOT   # cloned repository, see folding_drone/source_paths.py
+sys.path.insert(1,os.path.join(REPO_ROOT, 'folding_drone/folding_drone'))  # file path for conversion_functions
 
 
 #Importing Required Messages

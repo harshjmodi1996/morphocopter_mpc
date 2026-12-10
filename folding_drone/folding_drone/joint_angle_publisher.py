@@ -10,7 +10,8 @@ import csv
 import sys
 import os
 home_path = os.path.expanduser('~')
-sys.path.insert(1,home_path + '/carl_ws/src/carl_ws_src/folding_drone/folding_drone')  # file path for conversion_functions
+from folding_drone.source_paths import REPO_ROOT   # cloned repository, see folding_drone/source_paths.py
+sys.path.insert(1,os.path.join(REPO_ROOT, 'folding_drone/folding_drone'))  # file path for conversion_functions
 
 #Importing Required Messages
 from folding_drone_msgs.msg import FDSetpoint
@@ -37,7 +38,7 @@ class JointAnglePublisher(Node):
         self.setpoints_received = 0 # updating numbers for first few setpooint is received
 
         self.PWM_data = np.empty([0,2])
-        csvreader = csv.reader(open(home_path + '/carl_ws/src/carl_ws_src/folding_drone/folding_drone/PWM_data.csv'))   # reading 4 bar mechanism PWM vs output angle data
+        csvreader = csv.reader(open(os.path.join(REPO_ROOT, 'folding_drone/folding_drone/PWM_data.csv')))   # reading 4 bar mechanism PWM vs output angle data
         for row in csvreader:
             self.PWM_data = np.append(self.PWM_data , np.array([[float(row[0]),float(row[1])]]),axis=0)
 

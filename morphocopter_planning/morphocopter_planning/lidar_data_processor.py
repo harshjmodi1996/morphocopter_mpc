@@ -10,8 +10,9 @@ from folding_drone_msgs.msg import FDOrientationNED
 from std_msgs.msg import Float32
 from px4_msgs.msg import VehicleLocalPosition
 home_path = os.path.expanduser('~')
-sys.path.insert(1,home_path + '/carl_ws/src/carl_ws_src/folding_drone/folding_drone')  # file path for conversion_functions
-sys.path.append(os.path.join(os.path.expanduser('~'), 'carl_ws/src/carl_ws_src/morphocopter_planning/config'))
+from folding_drone.source_paths import REPO_ROOT   # cloned repository, see folding_drone/source_paths.py
+sys.path.insert(1,os.path.join(REPO_ROOT, 'folding_drone/folding_drone'))  # file path for conversion_functions
+sys.path.append(os.path.join(REPO_ROOT, 'morphocopter_planning/config'))
 from mpc_selection import MPC_SETTINGS_DIR   # 'split' (acados_mpc3) or 'mono' (acados_mpc), set in config/mpc_selection.py
 sys.path.append(MPC_SETTINGS_DIR)
 from common import *
@@ -100,8 +101,8 @@ class ScanSubscriber(Node):
         self.csv_file = None
         self.csv_writer = None
         self.first_scan = True
-        self.filepath = home_path+'/carl_ws/src/carl_ws_src/morphocopter_planning/acados_mpc3/log/scan_data.csv'
-        self.filepath2 = home_path+'/carl_ws/src/carl_ws_src/morphocopter_planning/acados_mpc3/log/line_segmenta.csv'
+        self.filepath = os.path.join(REPO_ROOT, 'morphocopter_planning/acados_mpc3/log/scan_data.csv')
+        self.filepath2 = os.path.join(REPO_ROOT, 'morphocopter_planning/acados_mpc3/log/line_segmenta.csv')
 
         qos_policy = rclpy.qos.QoSProfile(reliability=rclpy.qos.ReliabilityPolicy.BEST_EFFORT,
                                           history=rclpy.qos.HistoryPolicy.KEEP_LAST,

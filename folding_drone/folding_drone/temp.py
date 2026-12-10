@@ -1,3 +1,4 @@
+import os
 import rclpy
 from rclpy.node import Node
 import pybullet as p
@@ -16,7 +17,7 @@ class ArmControlNode(Node):
         p.setRealTimeSimulation(0)  # Disable real-time simulation
 
         # Load the robot
-        self.robot_id = p.loadURDF("/home/harshmodi/PX4-Autopilot/Tools/simulation/gz/models/folding_drone_base_v2/model.urdf", [0, 0, 0], p.getQuaternionFromEuler([0, 0, 0]))
+        self.robot_id = p.loadURDF(os.path.join(os.path.expanduser('~'), 'PX4-Autopilot/Tools/simulation/gz/models/folding_drone_base_v2/model.urdf'), [0, 0, 0], p.getQuaternionFromEuler([0, 0, 0]))
 
         # Get joint index
         self.upper_arm_joint_index = self.get_joint_index("upper_arm_joint")
